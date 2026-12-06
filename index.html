@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcfcfa">
+  <title>Phynai Labs</title>
+  <link rel="canonical" href="https://phynai-labs.github.io/">
+  <style>
+    :root { color-scheme: light; font: 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color: #242624; background: #fcfcfa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .wrap { width: min(100% - 48px, 710px); margin: auto; }
+    header { border-bottom: 1px solid #dedfd9; padding: 26px 0 21px; }
+    a { color: #345c48; text-underline-offset: 4px; }
+    .brand { color: inherit; text-decoration: none; font-size: 19px; font-weight: 650; letter-spacing: -.055em; }
+    main { padding: clamp(64px, 12vh, 128px) 0 64px; }
+    h1 { font: 400 clamp(38px, 6.2vw, 61px)/1.06 Georgia,serif; margin: 0; letter-spacing: -.048em; }
+    p { margin: 16px 0 0; color: #555c55; }
+    form { max-width: 420px; margin-top: 32px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input[type="email"] { display: block; width: 100%; padding: 11px 13px; color: inherit; background: #fff; border: 1px solid #929890; border-radius: 5px; font: inherit; }
+    button { margin-top: 18px; padding: 11px 21px; border: 0; border-radius: 5px; font: inherit; font-weight: 600; color: #fff; background: #345c48; cursor: pointer; }
+    button:hover { background: #254633; }
+    :focus-visible { outline: 2px solid #345c48; outline-offset: 3px; }
+    .note { font-size: 14px; }
+    .trap { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    @media (max-width: 520px) { button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><a class="brand" href="/" aria-label="Phynai Labs home">Phynai Labs</a></header>
+    <main>
+      <h1>Enter your email to continue.</h1>
+      <form method="post" action="https://script.google.com/macros/s/AKfycbxdKA_w-q5U_jTKaBef3rz-Zlq3pZTci3XHdV6IFLfWItsrWHcJqcYld9qBDATpeVBn/exec" target="_top">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" aria-describedby="disclosure" required>
+        <div class="trap" aria-hidden="true" inert>
+          <label for="website">Website</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <p id="disclosure" class="note">When you continue, your email is sent to the Phynai Labs team.</p>
+        <button type="submit">Continue</button>
+      </form>
+    </main>
+  </div>
+</body>
+</html>
