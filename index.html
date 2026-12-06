@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fcfcfa">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TF4/SgDwa745UPqEEu78E6ttFv1ZA07pIHsuHjDayew='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Phynai Labs</title>
   <link rel="canonical" href="https://phynai-labs.github.io/">
   <style>
@@ -21,6 +22,8 @@
     label { display: block; font-weight: 600; margin-bottom: 6px; }
     input[type="email"] { display: block; width: 100%; padding: 11px 13px; color: inherit; background: #fff; border: 1px solid #929890; border-radius: 5px; font: inherit; }
     button { margin-top: 18px; padding: 11px 21px; border: 0; border-radius: 5px; font: inherit; font-weight: 600; color: #fff; background: #345c48; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #status:empty { display: none; }
     button:hover { background: #254633; }
     :focus-visible { outline: 2px solid #345c48; outline-offset: 3px; }
     .note { font-size: 14px; }
@@ -33,7 +36,8 @@
     <header><a class="brand" href="/" aria-label="Phynai Labs home">Phynai Labs</a></header>
     <main>
       <h1>Enter your email to continue.</h1>
-      <form method="post" action="https://script.google.com/macros/s/AKfycbxdKA_w-q5U_jTKaBef3rz-Zlq3pZTci3XHdV6IFLfWItsrWHcJqcYld9qBDATpeVBn/exec" target="_top">
+      <noscript><p>Enable JavaScript to enter, or email <a href="mailto:info@phynai-labs.com">info@phynai-labs.com</a>.</p></noscript>
+      <form id="entry" method="post" data-endpoint="https://script.google.com/macros/s/AKfycbxdKA_w-q5U_jTKaBef3rz-Zlq3pZTci3XHdV6IFLfWItsrWHcJqcYld9qBDATpeVBn/exec" hidden>
         <label for="email">Email address</label>
         <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" aria-describedby="disclosure" required>
         <div class="trap" aria-hidden="true" inert>
@@ -42,8 +46,70 @@
         </div>
         <p id="disclosure" class="note">When you continue, your email is sent to the Phynai Labs team.</p>
         <button type="submit">Continue</button>
+        <p id="status" class="note" role="alert"></p>
       </form>
     </main>
   </div>
+  <script>
+    const form = document.querySelector('#entry');
+    const submit = form.querySelector('button');
+    const status = document.querySelector('#status');
+
+    function showPage(html) {
+      const page = new DOMParser().parseFromString(html, 'text/html');
+      const style = page.head.querySelector('style');
+      const main = page.querySelector('main#main');
+      if (!main || !style || !page.querySelector('footer#contact')) {
+        throw new Error('Unexpected page');
+      }
+
+      // The private template uses native accordions. Handle its hash links here.
+      page.querySelectorAll('script').forEach(element => element.remove());
+      document.title = page.title;
+      document.head.querySelector('style').textContent = style.textContent;
+      const description = page.head.querySelector('meta[name="description"]');
+      if (description) document.head.append(description);
+      document.body.replaceChildren(...page.body.childNodes);
+      main.tabIndex = -1;
+      main.focus({preventScroll: true});
+
+      function revealSection() {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        if (target) target.scrollIntoView();
+      }
+      window.addEventListener('hashchange', revealSection);
+      window.scrollTo(0, 0);
+      revealSection();
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      submit.textContent = 'Opening…';
+      status.textContent = '';
+      try {
+        const fields = new URLSearchParams(new FormData(form));
+        fields.set('view', 'site');
+        const response = await fetch(form.dataset.endpoint, {
+          method: 'POST', body: fields, mode: 'cors', credentials: 'omit', redirect: 'follow'
+        });
+        if (!response.ok) throw new Error('Request failed');
+        const result = await response.json();
+        if (result.ok !== true || typeof result.html !== 'string') {
+          status.textContent = typeof result.error === 'string' ? result.error : 'Please try again.';
+          return;
+        }
+        showPage(result.html);
+      } catch {
+        status.textContent = 'The page couldn’t open. Please try again.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Continue';
+      }
+    });
+    form.hidden = false;
+  </script>
 </body>
 </html>
