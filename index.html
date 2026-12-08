@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fcfcfa">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TF4/SgDwa745UPqEEu78E6ttFv1ZA07pIHsuHjDayew='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9n/NKSYZogopK4DUGOaxzE7HxOjKrOyKlr+6YqvknQg='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <title>Phynai Labs</title>
   <link rel="canonical" href="https://phynai-labs.github.io/">
   <style>
@@ -63,6 +63,43 @@
         throw new Error('Unexpected page');
       }
 
+      // Keep the published careers copy here while the layout is served by Apps Script.
+      const placement = page.querySelector('#placement');
+      const placementContent = placement?.querySelector('.role-content');
+      const cultureContent = page.querySelector('#culture > div:last-of-type');
+      if (!placementContent || !cultureContent) {
+        throw new Error('Unexpected careers sections');
+      }
+
+      function replaceParagraphs(container, paragraphs) {
+        container.querySelectorAll(':scope > p').forEach(element => element.remove());
+        container.prepend(...paragraphs.map(text => {
+          const paragraph = page.createElement('p');
+          paragraph.textContent = text;
+          return paragraph;
+        }));
+      }
+
+      const placementMeta = placement.querySelector('.meta');
+      if (placementMeta) placementMeta.textContent = '3–6 months';
+      replaceParagraphs(placementContent, [
+        "We're also open to exceptional students, PhD candidates and independent researchers interested in joining us for a short-term research placement of 3–6 months, with the possibility of later becoming a founding team member.",
+        "We're particularly interested in backgrounds in electrical engineering, applied physics, machine learning, computational biology and scientific instrumentation. Tell us what you'd like to work on and what you've built or investigated so far. Unconventional ideas and your own research interests that you'd like to test with our setup are welcome.",
+        "Research placements may lead to a longer-term or founding team position if there's a mutual fit. We're open to discussing longer placements and part-time arrangements."
+      ]);
+      replaceParagraphs(cultureContent, [
+        "We approach biology as a complex dynamical system and are interested in goal-directed control of biological processes.",
+        "We're looking for people who are curious beyond their own discipline, think from first principles and enjoy building things.",
+        "You'll have a high degree of autonomy and ownership over your research. We want people who can identify problems, challenge existing assumptions, propose hypotheses and independently figure out how to test them.",
+        "We value technical depth, intellectual independence and the ability to learn quickly. You should be comfortable moving between research papers, mathematical models, code and experiments.",
+        "Fluency in using AI to accelerate research and engineering is a must, including the ability to independently validate its outputs.",
+        "We're more interested in what you've built, discovered or solved than in a particular degree, job title or list of frameworks. We don't expect you to tick every box."
+      ]);
+      const pageDescription = page.head.querySelector('meta[name="description"]');
+      if (pageDescription) {
+        pageDescription.content = pageDescription.content.replace(/\bpaid\s+/gi, '');
+      }
+
       // The private template uses native accordions. Handle its hash links here.
       page.querySelectorAll('script').forEach(element => element.remove());
       document.title = page.title;
@@ -113,3 +150,4 @@
   </script>
 </body>
 </html>
+
